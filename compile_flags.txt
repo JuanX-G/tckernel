@@ -1,0 +1,5 @@
+-I.
+-lpq
+-std=c23
+-Wextra
+-Wall

@@ -1,0 +1,32 @@
+>>> LIBCONT---LIBCONTRACT
+	A library for defining runtime contracts around functions. For
+a more details on the SETCONTRACT macro see 'libcont.h'.
+This is macro only library. Components of this library that are used
+often have their names prefixed with ct. The contract version of
+functions have the name of 'ct_ + function_name' where function name
+is the name of the function that is wrapped in a contract.
+	This library is meant to fortify function with pre- and
+post-conditions. If the assertions fail the contract wrapper reports
+whether it was the pre or post that failed. Assertions may set a
+separate code by writing to caller provided pointer to int.
+	It is reccommended to declare the non contract variant of any
+function as static to prevent user errors. It is also reccomened
+that simple assertions be made using the provided helpers like:
+'ctEQ' or 'ctGT'. Assertions that use `&&` should use the provided
+'ctAAND' and the predicate variants of different asserts like 'ctPEQ'.
+	More complex assertions are of course permitted. They should be
+semicolon delimited statments passed into SETCONTRACT. There should
+be no commas between the statments of the same type. That is between
+pre statments there are only spaces or new lines for visual separation.
+This is because they are pasted, before and after the call to the
+function, as is.
+	The function must accept a signle variable of type T. It's
+return value is ignored thus should most likely be void.
+	A shallow copy of the argument is made prior to passing it
+to the base function. This copy is named 'oldx'. It is meant to
+be used by the post assertions. If a shallow copy is not enough
+you may use 'memcpy' or any other method at the start of the
+precoditions to generate a suitable copy. Remember that any cleanup
+required must be handled by you. You can consider dedicating a
+member of x to holding onto cleanup data (pointers or handles)
+and setting that field in x on every allocation or open.

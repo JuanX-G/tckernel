@@ -1,0 +1,8 @@
+>>> The Shared Memory Ring Buffer Library (libshmrb)
+This provides a Ring Buffer data structure that is mapped
+into posix shared memory. Included is a signaling system
+using eventfd and epoll for waking up whenever the buffer
+is written to by another program.
+
+To access the FDs for the shared memory and eventfd
+use the provided `get_sig_shmrb_exports(...)` helpers.
