@@ -3,29 +3,29 @@
 
 /* Fail a contract assertion */
 #define FAILCONT(c)        \
-    do {                   \
-	*code = (c);       \
-	return phase_code; \
-    } while (0);
+	do {                   \
+		*code = (c);       \
+		return phase_code; \
+	} while (0);
 
 #define ctAEQ(x, y, c) \
-    if (x != y) FAILCONT(c) /* Assert Equal */
+	if (x != y) FAILCONT(c) /* Assert Equal */
 #define ctANEQ(x, y, c) \
-    if (x == y) FAILCONT(c) /* Assert Not Equal */
+	if (x == y) FAILCONT(c) /* Assert Not Equal */
 #define ctAGT(x, y, c) \
-    if (x > y) FAILCONT(c) /* Assert Greater Than */
+	if ((x) <= (y)) FAILCONT(c) /* Assert Greater Than */
 #define ctAST(x, y, c) \
-    if (x < y) FAILCONT(c) /* Assert Smaller Than */
+	if ((x) >= (y)) FAILCONT(c) /* Assert Smaller Than */
 
 #define ctAAND(px, py, c) \
-    if (!(px && py)) FAILCONT(c) /* Assert And */
+	if (!((px) && (py))) FAILCONT(c) /* Assert And */
 #define ctAOR(px, py, c) \
-    if (!(px || py)) FAILCONT(c) /* Assert Or */
+	if (!((px) || (py))) FAILCONT(c) /* Assert Or */
 
-#define ctPEQ(x, y, c) ((x) != (y))  /* Predicate Equal */
-#define ctPNEQ(x, y, c) ((x) == (y)) /* Predicate Not Equal */
-#define ctPGT(x, y, c) ((x) > (y))   /* Predicate Greater Than */
-#define ctPST(x, y, c) ((x) < (y))   /* Predicate Smaller Than */
+#define ctPEQ(x, y) ((x) == (y))  /* Predicate Equal */
+#define ctPNEQ(x, y) ((x) != (y)) /* Predicate Not Equal */
+#define ctPGT(x, y) ((x) > (y))   /* Predicate Greater Than */
+#define ctPST(x, y) ((x) < (y))   /* Predicate Smaller Than */
 
 /* Declare a contract wrapped function */
 #define DECLARE_CONTRACT(fn, T) uint16_t ct_##fn(T x, int* code);
@@ -44,14 +44,14 @@
  *	to signal the caller which assertion failed specifically.
  */
 #define DEFCONTRACT(fn, T, pre, post)  \
-    uint16_t ct_##fn(T x, int* code) { \
-	int phase_code = 1;            \
-	pre;                           \
-	T oldx = x;                    \
-	fn(x);                         \
-	phase_code = 2;                \
-	post;                          \
-	return 0;                      \
-    }
+	uint16_t ct_##fn(T x, int* code) { \
+		int phase_code = 1;            \
+		pre;                           \
+		T oldx = x;                    \
+		fn(x);                         \
+		phase_code = 2;                \
+		post;                          \
+		return 0;                      \
+	}
 
 #endif

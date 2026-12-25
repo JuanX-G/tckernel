@@ -4,15 +4,15 @@
 #include <stdint.h>
 
 typedef struct {
-    char* buf;
-    size_t len;
-    size_t cap;
+	char* buf;
+	size_t len;
+	size_t cap;
 } String;
 
 typedef struct {
-    String** items;
-    size_t count;
-    size_t cap;
+	String** items;
+	size_t count;
+	size_t cap;
 } StringList;
 
 String* string_new(const char* s);

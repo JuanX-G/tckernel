@@ -30,45 +30,45 @@
  *		101 - invalid shm_size, not a power of 2. (Configuration error)
  */
 int init_shmrb(const char* shm_name, size_t capacity, SharedRBHandle* h) {
-    if (capacity == 0 || (capacity & (capacity - 1)) != 0) {
-	return 101;
-    }
+	if (capacity == 0 || (capacity & (capacity - 1)) != 0) {
+		return 101;
+	}
 
-    int fd = shm_open(shm_name, O_CREAT | O_RDWR, 0666);
-    if (fd < 0) {
-	perror("shm_open");
-	return 1;
-    }
+	int fd = shm_open(shm_name, O_CREAT | O_RDWR, 0666);
+	if (fd < 0) {
+		perror("shm_open");
+		return 1;
+	}
 
-    size_t total_size = sizeof(SharedRB) + (capacity * sizeof(SharedRBSlot));
-    if (ftruncate(fd, (off_t)total_size) < 0) {
-	perror("ftruncate");
-	close(fd);
-	return 2;
-    }
+	size_t total_size = sizeof(SharedRB) + (capacity * sizeof(SharedRBSlot));
+	if (ftruncate(fd, (off_t)total_size) < 0) {
+		perror("ftruncate");
+		close(fd);
+		return 2;
+	}
 
-    SharedRB* ring = mmap(NULL, total_size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-    if (ring == MAP_FAILED) {
-	perror("mmap");
-	return 3;
-    }
+	SharedRB* ring = mmap(NULL, total_size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+	if (ring == MAP_FAILED) {
+		perror("mmap");
+		return 3;
+	}
 
-    atomic_init(&ring->write_idx, 0);
-    atomic_init(&ring->read_idx, 0);
-    ring->capacity = capacity;
+	atomic_init(&ring->write_idx, 0);
+	atomic_init(&ring->read_idx, 0);
+	ring->capacity = capacity;
 
-    h->ring = ring;
-    h->shm_size = total_size;
-    h->shm_name = shm_name;
-    h->shm_fd = fd;
-    return 0;
+	h->ring = ring;
+	h->shm_size = total_size;
+	h->shm_name = shm_name;
+	h->shm_fd = fd;
+	return 0;
 }
 
 /* Cleans up a shm ring buffer.
  * # Arguments
  *	h		   - The handle to the buffer meant for destruction.
  *	error_code - Auxillary error codes returned by function calls.
-				 See the ##error_code section below.
+                 See the ##error_code section below.
  * # Return Codes
  *		1 - munmap error
  *		2 - shm_unlink error
@@ -76,22 +76,22 @@ int init_shmrb(const char* shm_name, size_t capacity, SharedRBHandle* h) {
  *		The code returned from munmap or shm_unlink
  */
 int destroy_shmrb(SharedRBHandle* h, int* error_code) {
-    if (munmap(h->ring, h->shm_size) < 0) {
-	perror("munmap");
-	if (error_code) *error_code = errno;
-	return 1;
-    }
+	if (munmap(h->ring, h->shm_size) < 0) {
+		perror("munmap");
+		if (error_code) *error_code = errno;
+		return 1;
+	}
 
-    if (h->shm_fd >= 0 && close(h->shm_fd) < 0) {
-	perror("close(shm_fd)");
-	if (error_code) *error_code = errno;
-	return 2;
-    }
+	if (h->shm_fd >= 0 && close(h->shm_fd) < 0) {
+		perror("close(shm_fd)");
+		if (error_code) *error_code = errno;
+		return 2;
+	}
 
-    if (shm_unlink(h->shm_name) < 0) {
-	perror("shm_unlink");
-	if (error_code) *error_code = errno;
-	return 2;
-    }
-    return 0;
+	if (shm_unlink(h->shm_name) < 0) {
+		perror("shm_unlink");
+		if (error_code) *error_code = errno;
+		return 2;
+	}
+	return 0;
 }

@@ -1,0 +1,2 @@
+CREATE SCHEMA IF NOT EXISTS partman;
+CREATE EXTENSION pg_partman SCHEMA partman;

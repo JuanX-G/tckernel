@@ -1,5 +1,10 @@
 BasedOnStyle: Google
-IndentWidth: 4
+UseTab: ForIndentation # Use tabs for indentation, spaces for alignment (or use 'Always')
+IndentWidth: 4 # Visual width of an indent level
+TabWidth: 4 # Visual width of a tab character
+
+Cpp11BracedListStyle: false
 ColumnLimit: 0
-SortIncludes: CaseInsensitive
-UseTab: ForContinuationAndIndentation
+
+IndentPPDirectives: None
+AlignEscapedNewlines: Left

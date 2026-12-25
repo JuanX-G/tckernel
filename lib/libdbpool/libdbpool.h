@@ -16,21 +16,21 @@
 #define PGCONN_MAX_USES 70
 
 typedef struct {
-    int uses;
-    time_t created_at;
-    PGconn* conn;
-    bool orphaned;
+	int uses;
+	time_t created_at;
+	PGconn* conn;
+	bool orphaned;
 } PGConnHandle;
 
 typedef struct {
-    PGConnHandle* conns[PGCONNPOOL_SZ];
-    bool in_use[PGCONNPOOL_SZ];
-    bool dead[PGCONNPOOL_SZ];  // connections to reestablish.
-    pthread_mutex_t* mtx;
-    pthread_cond_t* freed;
-    char* connstr;
-    bool destroyed;
-    WorkerHandle worker;
+	PGConnHandle* conns[PGCONNPOOL_SZ];
+	bool in_use[PGCONNPOOL_SZ];
+	bool dead[PGCONNPOOL_SZ];  // connections to reestablish.
+	pthread_mutex_t mtx;
+	pthread_cond_t freed;
+	char* connstr;
+	bool destroyed;
+	WorkerHandle worker;
 } PGConnPool;
 
 int init_pgconn_pool(String* connstr, PGConnPool* pool);
@@ -38,7 +38,8 @@ int destroy_pgconn_pool(PGConnPool* pool);
 int init_pgconn_handle(char* connstr, PGConnHandle* h);
 int destroy_pgconn_handle(PGConnHandle* h);
 
-int pgdbpool_get_handle(PGConnPool* p, PGConnHandle* h);
+int pgdbpool_get_handle(PGConnPool* p, PGConnHandle** h);
+int pgdbpool_ret_handle(PGConnPool* p, PGConnHandle* h);
 void pool_background_worker(void* arg);
 
 #endif

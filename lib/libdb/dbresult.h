@@ -6,5 +6,6 @@
 #include "libdb.h"
 
 DBResult* map_pgres_to_dbres(PGresult* pgr);
+void destroy_db_result(DBResult* r);
 
 #endif
