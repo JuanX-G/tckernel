@@ -1,6 +1,6 @@
 # The TransaCtion KERNEL
 
-            _A small kernel for handling futures contracts at scale._
+> _A small kernel for handling futures contracts at scale_
 
 The kernel provides its own implementations of the basic libraries to keep
 the code auditable and controled, the library code can be found in '/lib'.
